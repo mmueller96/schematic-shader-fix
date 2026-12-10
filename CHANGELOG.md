@@ -2,6 +2,16 @@
 
 Each section is used as the release notes of that version on GitHub and Modrinth.
 
+## 1.3.0
+
+First release for Minecraft 26.4.
+
+- Update to Litematica 0.30.0, MaLiLib 0.31.0 and Iris 1.12.4 for Minecraft 26.4.
+- The memory leak fix from 1.2.0 was removed: Iris for Minecraft 26.4 no longer has the pipeline
+  cache that leaked, so the leak is fixed in Iris itself.
+
+Requires Litematica 0.30.0+, MaLiLib 0.31.0+ and Iris 1.12.4+.
+
 ## 1.2.0
 
 - Fix a memory leak on every dimension change and shader reload while an Iris shader pack is
