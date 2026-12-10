@@ -7,7 +7,6 @@
         "MixinBufferBuilderCache",
         "MixinLitematicaIrisCompat",
         "MixinMaLiLibIrisCompat",
-        "MixinPipelineManager",
         "MixinWorldRendererSchematic"
     ],
     "injectors": {
