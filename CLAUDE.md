@@ -1,6 +1,6 @@
 # Schematic Shader Fix
 
-Client-side Fabric addon for Minecraft 26.3 that fixes three rendering bugs of Litematica and MaLiLib
+Client-side Fabric addon for Minecraft 26.4 that fixes three rendering bugs of Litematica and MaLiLib
 while an Iris shader pack is active. See README.md for the user-facing description and
 CONTRIBUTING.md for the contribution rules, which apply to you as well.
 
@@ -18,15 +18,13 @@ CONTRIBUTING.md for the contribution rules, which apply to you as well.
 - `mixin/MixinMaLiLibIrisCompat.java`: redirects MaLiLib `IrisCompat.registerPipelines` calls of
   `IrisApi.assignPipeline`, so debug line pipelines use `ShaderKey.BASIC_COLOR` instead of the
   `LINES` program (fixes diagonal "X" lines on the overlay)
-- `mixin/MixinPipelineManager.java`: after Iris `PipelineManager.destroyPipeline` (dimension change,
-  shader reload) clears the Iris pipeline override cache `iris$overrides` that Iris' mixin adds to
-  `RenderSystem` and never clears (fixes a memory leak of whole destroyed Iris pipelines)
 - `gradle.properties`: dependency versions as Modrinth version IDs, updated by
   `.github/scripts/check-updates.py`
 - `src/main/resources/fabric.mod.json`: dependency version ranges
 
 Minecraft 26.x is not obfuscated, all mixins use `remap = false` and plain Mojang names.
-Rendering uses the renderpearl API (`com.mojang.renderpearl.api.*`).
+Rendering uses `com.mojang.blaze3d.*` (`RenderPipeline`, `VertexFormat`) and the renderpearl API
+(`com.mojang.renderpearl.api.*`, e.g. `PrimitiveTopology`).
 
 ## Build
 
@@ -38,14 +36,13 @@ When a mixin target or an Iris internal changed, inspect the new jars. Gradle do
 `~/.gradle/caches/modules-2/files-2.1/maven.modrinth/<slug>/`. Use `unzip -l` to list classes and
 `javap -p -cp <jar> <class>` to see method signatures. Things to check:
 
-- Litematica: `fi.dy.masa.litematica.render.schematic.BufferBuilderCache` (`getBuilder`,
+- Litematica: `fi.dy.masa.litematica.render.schematic.cache.BufferBuilderCache` (`getBuilder`,
   `blockBufferBuilders`) and `WorldRendererSchematic` (`setupTerrain`, `loadRenderers`)
 - Litematica: `fi.dy.masa.litematica.compat.iris.IrisCompat.registerPipelines`
 - MaLiLib: `fi.dy.masa.malilib.compat.iris.IrisCompat.registerPipelines`
 - Iris: `net.irisshaders.iris.vertices.ImmediateState` (`isRenderingLevel`, `skipExtension`),
   `net.irisshaders.iris.pipeline.IrisPipelines.assignPipeline`, `ShaderKey.BASIC_COLOR`,
-  `ShaderKey.TERRAIN_TRANSLUCENT`, `PipelineManager.destroyPipeline`, and the static
-  `iris$overrides` field of `MixinShaderManager_Overrides` (merged into `RenderSystem`)
+  and `ShaderKey.TERRAIN_TRANSLUCENT`
 
 If upstream fixed one of the bugs itself, say so instead of patching around it.
 
